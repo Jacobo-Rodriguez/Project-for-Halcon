@@ -14,6 +14,13 @@
             </form>
         </div>
     </div>
+    @if(Auth::user()->role_id == 2)
+    <div class="mb-3">
+        <a href="{{ route('orders.create') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> New order
+        </a>
+    </div>
+    @endif
     <div class="card-body p-0">
         <table class="table table-striped">
             <thead>

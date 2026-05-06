@@ -9,25 +9,29 @@ class PhotoController extends Controller
 {
     public function store(Request $request)
     {
-        // Basic validation
+        // 1. Validar que sea una imagen real
         $request->validate([
-            'photo' => 'required|image|max:2048',
+            'photo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'order_id' => 'required|exists:orders,id',
             'type' => 'required'
         ]);
 
-        // Role protection
-        if (auth()->user()->role_id != 4) {
-            return back()->with('error', 'Unauthorized: Only Route personnel can upload photos.');
+        // 2. Guardar el archivo en storage/app/public/evidencias
+        if ($request->hasFile('photo')) {
+            $file = $request->file('photo');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $path = $file->storeAs('evidencias', $filename, 'public');
+
+            // 3. Guardar en la base de datos
+            \App\Models\PhotoEvidence::create([
+                'order_id' => $request->order_id,
+                'type' => $request->type,
+                'file_path' => $path
+            ]);
+
+            return back()->with('success', 'Evidence uploaded successfully!');
         }
 
-        $path = $request->file('photo')->store('photos', 'public');
-
-        PhotoEvidence::create([
-            'order_id' => $request->order_id,
-            'type' => $request->type,
-            'file_path' => $path
-        ]);
-
-        return back()->with('success', 'Evidence uploaded successfully!');
+        return back()->with('error', 'There was an error.');
     }
 }

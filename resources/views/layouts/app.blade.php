@@ -43,9 +43,11 @@
                 <ul class="navbar-nav ml-auto">
                     @auth
                         <li class="nav-item">
-                            <form action="{{ route('logout') }}" method="POST">
+                            <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                                 @csrf
-                                <button class="btn btn-link nav-link">Logout ({{ Auth::user()->name }})</button>
+                                <button type="submit" class="nav-link btn btn-link text-white" style="text-decoration: none;">
+                                    Logout
+                                </button>
                             </form>
                         </li>
                     @endauth

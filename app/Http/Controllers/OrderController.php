@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\OrderStatus;
 use Illuminate\Http\Request;
+
 
 class OrderController extends Controller
 {
@@ -26,23 +28,47 @@ class OrderController extends Controller
 
     public function create()
     {
+        if (auth()->user()->role_id != 2) {
+            return redirect('/dashboard')->with('error', 'There is no permission to create orders.');
+        }
         return view('orders.create');
+        
     }
 
     public function store(Request $request)
     {
-        Order::create([
-            ...$request->all(),
-            'status_id' => 1
+        if (auth()->user()->role_id != 2) {
+            return abort(403, 'Unauthorized access.');
+        }
+        $request->validate([
+            'invoice_number' => 'required|unique:orders',
+            'customer_number' => 'required',
+            'customer_name' => 'required',
+            'fiscal_data' => 'required',
+            'delivery_address' => 'required',
         ]);
 
-        return redirect('/orders');
+        Order::create([
+            'invoice_number' => $request->invoice_number,
+            'customer_number' => $request->customer_number,
+            'customer_name' => $request->customer_name,
+            'fiscal_data' => $request->fiscal_data,
+            'order_datetime' => now(),
+            'delivery_address' => $request->delivery_address,
+            'notes' => $request->notes,
+            'status_id' => 1, // 1 = Ordered
+            'is_deleted' => false
+        ]);
+
+        return redirect('/orders')->with('success', 'Successfully ordered!');
     }
 
     public function show($id)
     {
         $order = Order::with('photos', 'status')->findOrFail($id);
-        return view('orders.show', compact('order'));
+        $statuses = OrderStatus::all();
+        
+        return view('orders.show', compact('order', 'statuses'));
     }
 
     public function update(Request $request, $id)
